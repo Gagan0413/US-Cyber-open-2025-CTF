@@ -1,0 +1,14 @@
+deltas = [
+    83, 86, 66, 82, 71, 123, 116, 105, 109,
+    51, 95, 116, 114, 52, 118, 51, 108, 95,
+    118, 49, 97, 95, 112, 49, 110, 103, 125
+]
+
+print("Trying ASCII-offset decoding...\n")
+
+for offset in range(30, 70):
+    try:
+        decoded = ''.join(chr(d - offset) for d in deltas)
+        print(f"Offset {offset:2}: {decoded}")
+    except:
+        continue

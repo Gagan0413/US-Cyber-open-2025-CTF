@@ -1,0 +1,79 @@
+import math
+
+# nums from nums.txt
+nums = [50870008, 1994280, 148694092, 119094874, 44941425, 67779050, 240395612, 74718996, 15336682, 173855509, 37801468, 14463058, 139894372, 53187684, 58865098, 12892906, 76417007, 12048627, 371973882, 2457240, 78537125, 81777742, 35804198, 118220222, 51073450, 1992410, 3761735, 73761622, 38126265, 101970013, 36472288, 72946297, 23308798, 177554465, 41860168, 12504747, 99609646, 93948998, 98095745, 93304903, 18931714, 80131766, 17368982, 49841139, 305725192, 40451276, 7695748, 40713495, 22669406, 63207843, 93139933, 193065064, 210954509, 18941374, 139089659, 110421988, 8068196, 60343294, 203467026, 11743862, 47792316, 103058875, 41349975, 38524256, 2000530, 15627994, 82236459, 54083172, 81362774, 34226986, 61383999, 4370155]
+# gcds from gcds.txt
+gcds = [412, 5749, 9512, 2650, 1312, 1238, 7732, 3818, 543, 120, 3146, 1335, 818, 874, 1725, 4222, 5555, 2073, 145, 3014, 494, 3637, 11634, 6563, 1736, 926, 3441, 1604, 70, 1058, 3583, 3098, 3036, 4324, 4625, 1716]
+
+# Function to implement Extended Euclidean Algorithm (standard form)
+def extended_gcd_standard(a, b):
+    if a == 0:
+        return b, 0, 1
+    else:
+        gcd, x, y = extended_gcd_standard(b % a, a)
+        return gcd, y - (b // a) * x, x
+
+# Function to find a, b such that gcd(a, b) == target_d
+def magic_select(target_d, nums_list):
+    n = len(nums_list)
+    for i in range(n):
+        for j in range(i, n): 
+            a = nums_list[i]
+            b = nums_list[j]
+            
+            if math.gcd(a, b) == target_d:
+                return a, b
+                
+    return None, None 
+
+final_flag_chars = []
+
+# Define the range for k.
+# Wider range to ensure we find a printable character if one exists.
+K_RANGE_START = -500 # Adjusted range
+K_RANGE_END = 500   # Adjusted range
+
+for i in range(len(gcds)):
+    d = gcds[i]
+    
+    a, b = magic_select(d, nums)
+    
+    if a is None or b is None:
+        print(f"Failed to find valid pair for d = {d} at index {i}. Appending '?'.")
+        final_flag_chars.append('?') 
+        continue 
+    
+    calculated_gcd, s0, t0 = extended_gcd_standard(a, b)
+    
+    assert calculated_gcd == d, f"GCD mismatch for d={d}, a={a}, b={b}. Expected {d}, got {calculated_gcd}"
+    
+    # Calculate the step for the sum (d + s + t) based on k
+    # d + (s0 + k * (b/d)) + (t0 - k * (a/d))
+    # = (d + s0 + t0) + k * ((b/d) - (a/d))
+    
+    # This step is the change in the total sum for each increment of k.
+    # Note: b//d and a//d are integer divisions.
+    step_change_per_k = (b // d) - (a // d) 
+
+    initial_sum_from_s0_t0 = d + s0 + t0
+
+    found_char = False
+    
+    # Iterate through possible k values
+    for k in range(K_RANGE_START, K_RANGE_END + 1):
+        # Calculate the potential character ordinal for this k
+        current_char_ord = initial_sum_from_s0_t0 + k * step_change_per_k
+        
+        # Check if it's a printable ASCII character
+        if 32 <= current_char_ord <= 126:
+            final_flag_chars.append(chr(current_char_ord))
+            found_char = True
+            print(f"Index {i}: d={d}, a={a}, b={b}, s0={s0}, t0={t0}, chosen_k={k}, calculated_ord={current_char_ord}, Char='{chr(current_char_ord)}'")
+            break # Found the character for this index, move to next.
+    
+    if not found_char:
+        final_flag_chars.append('?')
+        print(f"Index {i}: d={d}, a={a}, b={b}, s0={s0}, t0={t0}. No printable char found for k in range. Using '?'")
+
+print("\n--- Recovered Flag ---")
+print("".join(final_flag_chars))

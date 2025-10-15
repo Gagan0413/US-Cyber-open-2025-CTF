@@ -1,0 +1,29 @@
+import base64
+
+def decode_base64_image(input_filepath="flag2.txt", output_filepath="recovery_flag_image.jpg"):
+    """
+    Reads a Base64 encoded string from an input file, decodes it,
+    and saves it as an image file.
+    """
+    try:
+        with open(input_filepath, "r") as f:
+            encoded_data = f.read().strip() # .strip() removes leading/trailing whitespace/newlines
+
+        # Remove any non-Base64 characters if present (e.g., line breaks from copying)
+        # Often, there are no headers like "data:image/jpeg;base64," so we just decode directly.
+        decoded_data = base64.b64decode(encoded_data)
+
+        with open(output_filepath, "wb") as f: # Use "wb" for writing binary data
+            f.write(decoded_data)
+
+        print(f"Successfully decoded '{input_filepath}' to '{output_filepath}'")
+        print(f"Please open '{output_filepath}' to find the flag.")
+
+    except FileNotFoundError:
+        print(f"Error: Input file '{input_filepath}' not found.")
+    except Exception as e:
+        print(f"An error occurred: {e}")
+
+if __name__ == "__main__":
+    # Make sure 'flag.txt' is in the same directory as this script
+    decode_base64_image()

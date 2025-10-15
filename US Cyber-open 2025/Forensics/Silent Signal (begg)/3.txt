@@ -1,0 +1,18 @@
+from scapy.all import rdpcap
+
+packets = rdpcap("evidence.pcap")
+
+last_time = None
+deltas = []
+
+for pkt in packets:
+    if last_time is None:
+        last_time = pkt.time
+        continue
+    delta = pkt.time - last_time
+    deltas.append(delta)
+    last_time = pkt.time
+
+# Print time differences
+for i, d in enumerate(deltas):
+    print(f"[{i}] Δt = {d:.6f} sec")
